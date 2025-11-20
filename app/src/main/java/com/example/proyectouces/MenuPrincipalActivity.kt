@@ -26,14 +26,14 @@ class MenuPrincipalActivity : AppCompatActivity() {
         val rvLista = findViewById<RecyclerView>(R.id.rvLista)
         rvLista.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
 
-        //NUEVO: inicializamos base de datos
+
         val dbHelper = DBHelper(this)
 
-        //NUEVO: obtenemos productos guardados
-        val datos = dbHelper.obtenerProductos().toMutableList()
 
-        //NUEVO: el adapter solo muestra los datos
-        val adapter = DatoAdapter(datos)
+        val datos = dbHelper.obtenerProductos()
+
+
+        val adapter = DatoAdapter(datos, dbHelper)
         rvLista.adapter = adapter
 
         val btnAgregar = findViewById<Button>(R.id.btnAgregar)
@@ -44,14 +44,13 @@ class MenuPrincipalActivity : AppCompatActivity() {
                 .setMessage("Ingrese el nombre del producto:")
                 .setView(input)
                 .setPositiveButton("Agregar") { _, _ ->
-                    val nuevoProducto = input.text.toString()
-                    if (nuevoProducto.isNotEmpty()) {
-                        // 🔹 NUEVO: guardamos en SQLite
-                        dbHelper.insertarProducto(nuevoProducto)
-
-                        // 🔹 NUEVO: actualizamos lista en memoria y vista
-                        datos.add(nuevoProducto)
-                        adapter.notifyItemInserted(datos.size - 1)
+                    val nombre = input.text.toString()
+                    if (nombre.isNotEmpty()) {
+                        dbHelper.insertarProducto(nombre)
+                        val nuevaLista = dbHelper.obtenerProductos()
+                        datos.clear()
+                        datos.addAll(nuevaLista)
+                        adapter.notifyDataSetChanged()
                     }
                 }
                 .setNegativeButton("Cancelar", null)

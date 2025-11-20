@@ -8,7 +8,10 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-class DatoAdapter(private val datos: MutableList<String>) :
+class DatoAdapter(
+    private val datos: MutableList<Pair<Int, String>>,
+    private val db: DBHelper
+    ):
     RecyclerView.Adapter<DatoAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -22,32 +25,36 @@ class DatoAdapter(private val datos: MutableList<String>) :
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.tvItem.text = datos[position]
+        val (id, nombre) = datos[position]
+        holder.tvItem.text = nombre
 
-        // Editar producto con clic corto
+
         holder.itemView.setOnClickListener {
             val contexto = holder.itemView.context
             val input = EditText(contexto)
-            input.setText(datos[position])
+            input.setText(nombre)
 
             AlertDialog.Builder(contexto)
                 .setTitle("Editar producto")
                 .setView(input)
                 .setPositiveButton("Guardar") { _, _ ->
-                    datos[position] = input.text.toString()
+                    val nuevoNombre = input.text.toString()
+                    db.actualizarProducto(id, nuevoNombre)
+                    datos[position] = Pair(id, nuevoNombre)
                     notifyItemChanged(position)
                 }
                 .setNegativeButton("Cancelar", null)
                 .show()
         }
 
-        // Eliminar producto con clic largo
+
         holder.itemView.setOnLongClickListener {
             val contexto = holder.itemView.context
             AlertDialog.Builder(contexto)
                 .setTitle("Eliminar producto")
                 .setMessage("¿Desea eliminar '${datos[position]}'?")
                 .setPositiveButton("Eliminar") { _, _ ->
+                    db.eliminarProducto(id)
                     datos.removeAt(position)
                     notifyItemRemoved(position)
                 }

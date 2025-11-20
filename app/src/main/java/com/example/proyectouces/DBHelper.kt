@@ -1,11 +1,12 @@
 package com.example.proyectouces
 
+import android.R
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class DBHelper(context: Context) : SQLiteOpenHelper(context, "productos.db", null, 3) {
+class DBHelper(context: Context) : SQLiteOpenHelper(context, "productos.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -28,17 +29,29 @@ class DBHelper(context: Context) : SQLiteOpenHelper(context, "productos.db", nul
         // db.close()
     }
 
-    fun obtenerProductos(): List<String> {
+    fun obtenerProductos(): MutableList<Pair<Int,String>> {
         val db = readableDatabase
-        val lista = mutableListOf<String>()
-        val cursor = db.rawQuery("SELECT nombre FROM productos", null)
+        val lista = mutableListOf<Pair<Int,String>>()
+        val cursor = db.rawQuery("SELECT id, nombre FROM productos", null)
         if (cursor.moveToFirst()) {
             do {
-                lista.add(cursor.getString(0))
+                lista.add(Pair(cursor.getInt(0), cursor.getString(1)))
             } while (cursor.moveToNext())
         }
         cursor.close()
         // db.close()
         return lista
+    }
+
+    fun actualizarProducto(id: Int, nuevoNombre: String){
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put("nombre", nuevoNombre)
+        db.update("productos", values, "id=?", arrayOf(id.toString()))
+    }
+
+    fun eliminarProducto(id:Int){
+        val db = writableDatabase
+        db.delete("productos", "id=?", arrayOf(id.toString()))
     }
 }
